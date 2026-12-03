@@ -1,0 +1,221 @@
+{
+  "info": {
+    "name": "QQQ AI Visibility Checker MCP Server",
+    "description": "Free AI visibility and GEO check for any website, as a remote MCP server: **`https://qqq.ee/mcp`**.\n\nIt answers two questions: can AI crawlers such as GPTBot, ClaudeBot and PerplexityBot read the site, and do ChatGPT, Gemini and Perplexity mention and cite the brand? No account, no API key; every tool is read-only.\n\n## Get started\n\n1. Open **3. Check AI visibility of a website**, set the `domain` collection variable (for example `example.com`) and send it.\n2. Read the result in `result.content[0].text`, or the same data as JSON in `result.structuredContent`.\n3. To use it from an AI client, add `https://qqq.ee/mcp` as a remote MCP server (Streamable HTTP, no authentication) in Claude, ChatGPT, Cursor or VS Code. Use the exact host `qqq.ee`: `www.qqq.ee` redirects, and a redirect breaks POST.\n\n## Tools\n\n| Tool | What it returns | Limit |\n|---|---|---|\n| `check_ai_visibility` | AI crawler access, robots.txt, sitemap, structured data, indexability, llms.txt, top 3 fixes, latest public report | 5 a day per caller |\n| `get_public_report` | Mentions and citations in ChatGPT, Gemini, Perplexity and Claude answers from the latest full check | none |\n| `get_tool_info` | What the checker measures and where it lives | none |\n\nThe full check of live AI answers runs on the [QQQ AI Visibility Checker](https://qqq.ee/en/ai-visibility-checker/), and every answer links there.\n\n## Links\n\n- Documentation: [qqq.ee/en/mcp-server](https://qqq.ee/en/mcp-server/)\n- Web tool: [qqq.ee/en/ai-visibility-checker](https://qqq.ee/en/ai-visibility-checker/)\n- Source and client configs: [github.com/meelis545/qqq-ai-visibility-mcp](https://github.com/meelis545/qqq-ai-visibility-mcp)\n- Made by [QQQ](https://qqq.ee/en/), an SEO and [AI search optimization](https://qqq.ee/en/ai-search-optimization/) agency in Estonia. Contact: ai@qqq.ee\n",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "domain",
+      "value": "example.com",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Initialize",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json, text/event-stream"
+          },
+          {
+            "key": "MCP-Protocol-Version",
+            "value": "2025-11-25"
+          }
+        ],
+        "url": {
+          "raw": "https://qqq.ee/mcp",
+          "protocol": "https",
+          "host": [
+            "qqq",
+            "ee"
+          ],
+          "path": [
+            "mcp"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"initialize\",\n  \"params\": {\n    \"protocolVersion\": \"2025-11-25\",\n    \"capabilities\": {},\n    \"clientInfo\": {\n      \"name\": \"postman\",\n      \"version\": \"1.0\"\n    }\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Opens the session and returns the server name, version and instructions. The server is stateless: no session id is needed for later calls."
+      }
+    },
+    {
+      "name": "2. List tools",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json, text/event-stream"
+          },
+          {
+            "key": "MCP-Protocol-Version",
+            "value": "2025-11-25"
+          }
+        ],
+        "url": {
+          "raw": "https://qqq.ee/mcp",
+          "protocol": "https",
+          "host": [
+            "qqq",
+            "ee"
+          ],
+          "path": [
+            "mcp"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 2,\n  \"method\": \"tools/list\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Returns the tools with their input schemas."
+      }
+    },
+    {
+      "name": "3. Check AI visibility of a website",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json, text/event-stream"
+          },
+          {
+            "key": "MCP-Protocol-Version",
+            "value": "2025-11-25"
+          }
+        ],
+        "url": {
+          "raw": "https://qqq.ee/mcp",
+          "protocol": "https",
+          "host": [
+            "qqq",
+            "ee"
+          ],
+          "path": [
+            "mcp"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 3,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"check_ai_visibility\",\n    \"arguments\": {\n      \"domain\": \"{{domain}}\",\n      \"language\": \"en\"\n    }\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Free technical check for AI search: AI crawler access in robots.txt (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended ...), sitemap, structured data, indexability, llms.txt, the three most important fixes and the latest public report of the domain. Five checks a day per caller. Change `{{domain}}` in the collection variables."
+      }
+    },
+    {
+      "name": "4. Get the public AI visibility report",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json, text/event-stream"
+          },
+          {
+            "key": "MCP-Protocol-Version",
+            "value": "2025-11-25"
+          }
+        ],
+        "url": {
+          "raw": "https://qqq.ee/mcp",
+          "protocol": "https",
+          "host": [
+            "qqq",
+            "ee"
+          ],
+          "path": [
+            "mcp"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 4,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"get_public_report\",\n    \"arguments\": {\n      \"domain\": \"{{domain}}\",\n      \"language\": \"en\"\n    }\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "The latest public report of a domain from the full check on qqq.ee: mentions and citations in ChatGPT, Gemini, Perplexity and Claude answers, the questions asked and the cited sources. Reads the stored report only; no limit."
+      }
+    },
+    {
+      "name": "5. About the checker",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json, text/event-stream"
+          },
+          {
+            "key": "MCP-Protocol-Version",
+            "value": "2025-11-25"
+          }
+        ],
+        "url": {
+          "raw": "https://qqq.ee/mcp",
+          "protocol": "https",
+          "host": [
+            "qqq",
+            "ee"
+          ],
+          "path": [
+            "mcp"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 5,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"get_tool_info\",\n    \"arguments\": {\n      \"language\": \"en\"\n    }\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "What the checker measures, its limits and the links to the web tool. Fetches nothing."
+      }
+    }
+  ]
+}

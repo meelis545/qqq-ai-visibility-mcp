@@ -1,0 +1,205 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "QQQ AI Visibility Checker",
+    "version": "1.2.0",
+    "description": "Free AI visibility and GEO check for any website. One JSON-RPC 2.0 endpoint (the remote MCP server at https://qqq.ee/mcp): check whether AI crawlers such as GPTBot, ClaudeBot and PerplexityBot may read a site, get its technical readiness for AI search with the top fixes, and read its latest public report of mentions and citations in ChatGPT, Gemini, Perplexity and Claude answers. All calls are read-only. Documentation: https://qqq.ee/en/mcp-server/",
+    "contact": {
+      "name": "QQQ OÜ",
+      "email": "ai@qqq.ee",
+      "url": "https://qqq.ee/en/"
+    },
+    "license": {
+      "name": "Free to use",
+      "url": "https://qqq.ee/en/privacy-policy/"
+    }
+  },
+  "externalDocs": {
+    "description": "MCP server documentation",
+    "url": "https://qqq.ee/en/mcp-server/"
+  },
+  "servers": [
+    {
+      "url": "https://qqq.ee"
+    }
+  ],
+  "paths": {
+    "/mcp": {
+      "post": {
+        "operationId": "mcpCall",
+        "summary": "Call a tool (JSON-RPC 2.0)",
+        "description": "Send a JSON-RPC 2.0 message. Use `tools/call` with `check_ai_visibility` (technical check, 5 a day per user), `get_public_report` (latest public report, no limit) or `get_tool_info`.",
+        "parameters": [
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": true,
+            "description": "Must list both types, as MCP Streamable HTTP requires; other values get 406.",
+            "schema": {
+              "type": "string",
+              "default": "application/json, text/event-stream",
+              "enum": [
+                "application/json, text/event-stream"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "jsonrpc",
+                  "id",
+                  "method"
+                ],
+                "properties": {
+                  "jsonrpc": {
+                    "type": "string",
+                    "enum": [
+                      "2.0"
+                    ]
+                  },
+                  "id": {
+                    "oneOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    ]
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "initialize",
+                      "tools/list",
+                      "tools/call",
+                      "ping"
+                    ]
+                  },
+                  "params": {
+                    "type": "object",
+                    "description": "For tools/call: `name` (check_ai_visibility, get_public_report or get_tool_info) and `arguments` (`domain`, `language` en or et)."
+                  }
+                }
+              },
+              "examples": {
+                "checkAiVisibility": {
+                  "summary": "Check AI visibility of a website",
+                  "value": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                      "name": "check_ai_visibility",
+                      "arguments": {
+                        "domain": "example.com",
+                        "language": "en"
+                      }
+                    }
+                  }
+                },
+                "getPublicReport": {
+                  "summary": "Get the public AI visibility report",
+                  "value": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {
+                      "name": "get_public_report",
+                      "arguments": {
+                        "domain": "luminor.ee",
+                        "language": "en"
+                      }
+                    }
+                  }
+                },
+                "getToolInfo": {
+                  "summary": "About the checker",
+                  "value": {
+                    "jsonrpc": "2.0",
+                    "id": 3,
+                    "method": "tools/call",
+                    "params": {
+                      "name": "get_tool_info",
+                      "arguments": {
+                        "language": "en"
+                      }
+                    }
+                  }
+                },
+                "listTools": {
+                  "summary": "List the tools",
+                  "value": {
+                    "jsonrpc": "2.0",
+                    "id": 4,
+                    "method": "tools/list"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jsonrpc": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "oneOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "result": {
+                      "type": "object",
+                      "description": "For tools/call: `content[0].text` is readable text, `structuredContent` the same data as JSON, `isError` true for an invalid domain."
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "integer"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parse error or invalid request"
+          },
+          "406": {
+            "description": "Accept header does not list application/json and text/event-stream"
+          },
+          "413": {
+            "description": "Request larger than 16 KB"
+          },
+          "415": {
+            "description": "Content-Type is not application/json"
+          }
+        }
+      }
+    }
+  }
+}
