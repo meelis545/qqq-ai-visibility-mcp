@@ -19,4 +19,5 @@
 1. Create a RapidAPI provider account and open **Studio → Add API Project**. Import `openapi.json`.
 2. Fill in the listing fields above and set the base URL to `https://qqq.ee`.
 3. Under the API's gateway settings, copy the **X-RapidAPI-Proxy-Secret**. Store it on the qqq.ee Worker as `RAPIDAPI_PROXY_SECRET` (`npx wrangler secret put RAPIDAPI_PROXY_SECRET` in the site repository). With the secret in place the server counts the daily limit per RapidAPI user instead of per gateway address, and keeps only a hash of the username.
-4. Add the free plan, make the API public and test each example from the RapidAPI playground.
+4. Every request must carry `Accept: application/json, text/event-stream`, or the server answers 406. OpenAPI 3.0 ignores Accept header parameters, so the file lists both media types under the 200 response instead. If Studio's gateway settings let you add a fixed request header sent to the target, set this Accept value there. Otherwise check that the playground and the generated code snippets send it, and add it to the endpoint's example headers.
+5. Add the free plan, make the API public and test each example from the RapidAPI playground.

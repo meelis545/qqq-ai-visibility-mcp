@@ -28,22 +28,7 @@
       "post": {
         "operationId": "mcpCall",
         "summary": "Call a tool (JSON-RPC 2.0)",
-        "description": "Send a JSON-RPC 2.0 message. Use `tools/call` with `check_ai_visibility` (technical check, 5 a day per user), `get_public_report` (latest public report, no limit) or `get_tool_info`.",
-        "parameters": [
-          {
-            "name": "Accept",
-            "in": "header",
-            "required": true,
-            "description": "Must list both types, as MCP Streamable HTTP requires; other values get 406.",
-            "schema": {
-              "type": "string",
-              "default": "application/json, text/event-stream",
-              "enum": [
-                "application/json, text/event-stream"
-              ]
-            }
-          }
-        ],
+        "description": "Send a JSON-RPC 2.0 message. Use `tools/call` with `check_ai_visibility` (technical check, 5 a day per user), `get_public_report` (latest public report, no limit) or `get_tool_info`. The request must carry `Accept: application/json, text/event-stream`, as MCP Streamable HTTP requires; any other Accept value gets 406. Both media types are listed under the 200 response so that generated clients send that header.",
         "requestBody": {
           "required": true,
           "content": {
@@ -147,7 +132,7 @@
         },
         "responses": {
           "200": {
-            "description": "JSON-RPC response",
+            "description": "JSON-RPC response. The server answers with application/json; text/event-stream is listed because the Accept header must name it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -182,6 +167,12 @@
                       }
                     }
                   }
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "Not used by this server; listed for the Accept header."
                 }
               }
             }
